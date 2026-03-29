@@ -1,9 +1,13 @@
+# Made by Ronaldo Widianto Siswoyo
+# Follow IG @ronaldohauw & Linkedin Ronaldo Widianto Siswoyo
+# Kalo mau beliin kopi boleh guys via saweria hehehe https://saweria.co/ronaldohauw 
+# Semoga bermanfaat, God bless U Guys
+
 import cv2
 import mediapipe as mp
 import pygame
 import os
 
-# --- 1. INISIALISASI AUDIO (PYGAME) SUPER CEPAT ---
 pygame.mixer.pre_init(frequency=44100, size=-16, channels=2, buffer=512)
 pygame.mixer.init()
 pygame.mixer.set_num_channels(32) 
@@ -17,21 +21,19 @@ for chord in chords_list:
     if os.path.exists(file_name):
         chord_sounds[chord] = pygame.mixer.Sound(file_name)
     else:
-        print(f"AMARAN: Fail {file_name} belum ada dalam folder ini.")
+        print(f"WARNING: Fail {file_name} belum ada dalam folder ini.")
 
-# --- 2. INISIALISASI MEDIAPIPE ---
 mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(max_num_hands=2, min_detection_confidence=0.7, min_tracking_confidence=0.7)
 mp_draw = mp.solutions.drawing_utils
 
-# --- 3. PEMBOLEH UBAH PERMAINAN ---
 cap = cv2.VideoCapture(0)
-current_chord = "None"
+current_chord = "Ndiak ada"
 right_hand_prev_y = None
 strum_line_y = 0 
 is_strumming = False
 
-print("Menyalakan kamera... Mode Ultra-Fast Anti-Crash Aktif!")
+print("Menyalakan kamera...")
 
 while cap.isOpened():
     ret, frame = cap.read()
@@ -49,9 +51,6 @@ while cap.isOpened():
             
             wrist_x = hand_landmarks.landmark[0].x
 
-            # ==========================================
-            # LOGIK TANGAN KIRI (PEMBENTUK KORD)
-            # ==========================================
             if wrist_x < 0.5: 
                 fingers_up = 0
                 
@@ -82,16 +81,13 @@ while cap.isOpened():
 
                 cv2.putText(frame, f"Jumlah Jari: {fingers_up}", (20, 130), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
 
-                if fingers_up == 0: current_chord = "None"
+                if fingers_up == 0: current_chord = "Ndiak ada"
                 elif fingers_up == 1: current_chord = "C"
                 elif fingers_up == 2: current_chord = "Dm"
                 elif fingers_up == 3: current_chord = "Am"
                 elif fingers_up == 4: current_chord = "F"
                 elif fingers_up == 5: current_chord = "G"
             
-            # ==========================================
-            # LOGIK TANGAN KANAN (GENJRENGAN) - ANTI CRASH
-            # ==========================================
             else: 
                 index_finger_y = int(hand_landmarks.landmark[8].y * h)
                 cv2.circle(frame, (int(hand_landmarks.landmark[8].x * w), index_finger_y), 15, (0, 255, 255), cv2.FILLED)
@@ -102,9 +98,8 @@ while cap.isOpened():
                         
                         is_strumming = True
                         if current_chord in chord_sounds:
-                            # Cari channel kosong. Kalau penuh (True), rebut channel paling usang!
                             channel = pygame.mixer.find_channel(True)
-                            if channel: # Pastikan objek channel berhasil dibuat
+                            if channel:
                                 channel.play(chord_sounds[current_chord])
                     else:
                         is_strumming = False
@@ -113,14 +108,13 @@ while cap.isOpened():
 
             mp_draw.draw_landmarks(frame, hand_landmarks, mp_hands.HAND_CONNECTIONS)
 
-    # --- VISUALISASI LAYAR ---
     line_color = (0, 255, 0) if is_strumming else (0, 0, 255)
     cv2.line(frame, (0, strum_line_y), (w, strum_line_y), line_color, 3)
     
-    cv2.putText(frame, f"KORD: {current_chord}", (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (255, 255, 0), 3)
+    cv2.putText(frame, f"CHORD: {current_chord}", (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (255, 255, 0), 3)
     cv2.putText(frame, "(1=C, 2=Dm, 3=Am, 4=F, 5=G)", (20, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
 
-    cv2.imshow("Virtual Air Guitar - Pro", frame)
+    cv2.imshow("Hand Guitar Boloku", frame)
 
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
